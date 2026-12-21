@@ -4,32 +4,15 @@ const passport = require("passport");
 
 const User = require("../models/user.js");
 const { saveRedirectUrl } = require("../middleware.js");
+const userController = require("../controllers/users.js");
+const wrapAsync = require("../utils/wrapAsync.js");
 
-router.get("/signup", (req, res) => {
-  res.render("users/signup.ejs");
-});
 
-router.post("/signup", async (req, res) => {
-  try {
-    let { username, email, password } = req.body;
-    const newUser = new User({ email, username });
-    const registeredUser = await User.register(newUser, password);
-    req.login(registeredUser, (err) => {
-      if (err) {
-        return next(err);
-      }
-      req.flash("success", "Chalo kaha rukna hai ab");
-      res.redirect("/listings");
-    });
-  } catch (e) {
-    req.flash("error", e.message);
-    res.redirect("/signup");
-  }
-});
+router.get("/signup", userController.renderSignUpForm);
 
-router.get("/login", (req, res) => {
-  res.render("users/login.ejs");
-});
+router.post("/signup", wrapAsync(userController.signup));
+
+router.get("/login", userController.renderLoginForm);
 
 router.post(
   "/login",
@@ -39,20 +22,8 @@ router.post(
     failureFlash: true,
   }),
 
-  async (req, res) => {
-    req.flash("success", "Login hogya, chalo ab decide karlo kaha rukna hai");
-    const redirectUrl = res.locals.redirectUrl || "/listings";
-    res.redirect(redirectUrl);
-  },
+  userController.login
 );
 
-router.get("/logout", (req, res, next) => {
-  req.logout((err) => {
-    if (err) {
-      return next(err);
-    }
-    req.flash("success", "you are logged out!");
-    res.redirect("/listings");
-  });
-});
+router.get("/logout", userController.logout);
 module.exports = router;
