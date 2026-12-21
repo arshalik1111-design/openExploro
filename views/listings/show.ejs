@@ -35,8 +35,12 @@
     <%}%>
   </div>
   <br />
+
+
   <div class="col-8 offset-2 mt-3 mb-3">
-    <hr />
+    
+  <%if(currUser){ %>
+
     <form
       action="/listings/<%=listing._id%>/reviews"
       method="post"
@@ -69,6 +73,7 @@
       </div>
       <button type="submit" class="btn btn-dark">Submit</button>
     </form>
+    <%}%>
     <hr />
 
     <p><b>All Reviews</b></p>
@@ -80,7 +85,7 @@
 <div class="card col-5 ms-3 mb-3">
 
    <div class="card-body">
-    <h5 class="card-title"></h5>
+    <h5 class="card-title">@<%= review.author.username%></h5>
     <p class="card-text"><%=review.comment%></p>
     <p class="card-text"><%=review.rating%> stars</p>
    </div>
